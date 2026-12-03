@@ -1658,10 +1658,11 @@
   }
 
   .settings-header-title {
-    position: absolute;
-    left: 50%;
+    position: static;
+    left: auto;
     flex: none;
-    transform: translateX(-50%);
+    transform: none;
+    text-align: left;
   }
 
   .mobile-settings-menu-toggle {
