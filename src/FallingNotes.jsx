@@ -105,6 +105,14 @@ function FallingNotes({
   }
   const isOffCurrent = Math.abs(totalOffsetPx - offsetPx) > 4
 
+  // Get MIDI notes at current scroll position (top of viewport)
+  const scrollPositionMidis = useMemo(() => {
+    const topStep = viewStep
+    return bars
+      .filter((bar) => bar.index === topStep)
+      .map((bar) => bar.midi)
+  }, [bars, viewStep])
+
   useEffect(() => {
     bounds.current = { min: -offsetPx, max: maxOffsetPx - offsetPx }
   })
@@ -304,7 +312,7 @@ function FallingNotes({
       <div className="fall-keyboard" role="group" aria-label="Bàn phím piano">
         {whiteKeyList.map((key) => (
           <div
-            className={`fall-white-key${activeMidis.includes(key.midi) ? ' is-active' : ''}`}
+            className={`fall-white-key${activeMidis.includes(key.midi) || scrollPositionMidis.includes(key.midi) ? ' is-active' : ''}`}
             key={key.midi}
             style={{ left: `${key.left}%`, width: `${key.width}%` }}
             onPointerDown={() => onPress(key.midi)}
@@ -316,7 +324,7 @@ function FallingNotes({
         ))}
         {blackKeyList.map((key) => (
           <div
-            className={`fall-black-key${activeMidis.includes(key.midi) ? ' is-active' : ''}`}
+            className={`fall-black-key${activeMidis.includes(key.midi) || scrollPositionMidis.includes(key.midi) ? ' is-active' : ''}`}
             key={key.midi}
             style={{ left: `${key.left}%`, width: `${key.width}%` }}
             onPointerDown={() => onPress(key.midi)}
