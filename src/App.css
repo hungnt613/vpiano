@@ -1916,7 +1916,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -1960,18 +1960,52 @@
 }
 
 .fall-progress {
-  width: clamp(80px, 30vw, 280px);
-  height: 3px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #00a8e8;
+  background: none;
+  cursor: pointer;
+  position: relative;
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.fall-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgba(255, 255, 255, 0.3) 0deg,
+    rgba(255, 255, 255, 0.3) 360deg
+  );
+  z-index: 0;
+}
+
+.fall-progress::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #0d0d0d;
+  z-index: 1;
 }
 
 .fall-progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #5b9dff;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00a8e8;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .fall-stage {
@@ -2333,6 +2367,10 @@
     height: 60px;
   }
 
+  .fall-progress {
+    display: none;
+  }
+
   .fall-center {
     position: absolute;
     top: 50%;
@@ -2360,21 +2398,14 @@
     display: none;
   }
 
-  .fall-progress {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* Mobile circular progress on fall-center */
+  .fall-center {
     width: 100px;
     height: 100px;
-    border-radius: 50%;
-    background: none;
-    position: relative;
     pointer-events: auto;
-    overflow: visible;
   }
 
-  /* Circular progress background (gray ring) */
-  .fall-progress::before {
+  .fall-center::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -2386,8 +2417,7 @@
     z-index: 0;
   }
 
-  /* Inner circle cut-out (creates ring) */
-  .fall-progress::after {
+  .fall-center::after {
     content: '';
     position: absolute;
     inset: 12px;
@@ -2396,47 +2426,34 @@
     z-index: 1;
   }
 
-  /* Progress ring (blue stroke) */
-  .fall-progress span::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(
-      #00a8e8 0deg,
-      #00a8e8 calc(var(--progress, 0) * 3.6deg),
-      transparent calc(var(--progress, 0) * 3.6deg),
-      transparent 360deg
-    );
-    z-index: 2;
-  }
-
-  /* Inner white circle cut-out for progress ring */
-  .fall-progress span::after {
-    content: '';
-    position: absolute;
-    inset: 12px;
-    border-radius: 50%;
-    background: #0d0d0d;
-    z-index: 3;
-  }
-
-  /* Progress span làm time display */
-  .fall-progress span {
-    position: relative;
-    z-index: 4;
+  /* Progress ring display using fall-title-row */
+  .fall-title-row {
     display: flex;
+    position: absolute;
+    width: 100px;
+    height: 100px;
     align-items: center;
     justify-content: center;
+  }
+
+  .fall-title-row::before {
+    content: attr(data-time);
+    position: absolute;
     color: #00a8e8;
     font-size: 16px;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    pointer-events: auto;
+    z-index: 4;
   }
 
-  /* Make progress clickable to open library */
+  .fall-time {
+    display: none;
+  }
+
+  .fall-file-name {
+    display: none;
+  }
+
   .fall-progress {
-    cursor: pointer;
+    display: none;
   }
 }

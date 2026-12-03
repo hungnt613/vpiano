@@ -147,6 +147,19 @@ function FallingNotes({
           width="20"
           height="20"
         />
+        <button
+          className="fall-progress"
+          role="progressbar"
+          aria-label="Tiến trình phát"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progressPercent)}
+          style={{ '--progress': Math.round(progressPercent) }}
+          onClick={onOpenLibrary}
+          type="button"
+        >
+          <span>{formatTime(Math.floor(elapsedSeconds), 0)}</span>
+        </button>
         <div className="fall-center">
           <div className="fall-title-row">
             <span className="fall-time">{formatTime(Math.floor(elapsedSeconds), 0)}</span>
@@ -159,18 +172,6 @@ function FallingNotes({
               {fileName || 'vpiano'}
             </button>
             <span className="fall-time">{formatTime(Math.floor(totalSeconds), 0)}</span>
-          </div>
-          <div
-            className="fall-progress"
-            role="progressbar"
-            aria-label="Tiến trình phát"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progressPercent)}
-            style={{ '--progress': Math.round(progressPercent) }}
-            onClick={onOpenLibrary}
-          >
-            <span>{formatTime(Math.floor(elapsedSeconds), 0)}</span>
           </div>
         </div>
         <div className="fall-header-actions">
