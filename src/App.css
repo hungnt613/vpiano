@@ -1964,9 +1964,9 @@
 }
 
 .fall-progress {
+  display: none;
   width: 16px;
   height: 16px;
-  display: grid;
   place-items: center;
   padding: 0;
   border: 0;
@@ -2341,9 +2341,9 @@
     height: 60px;
   }
 
-  /* Hide header progress button on mobile */
+  /* Show progress button on mobile */
   .fall-progress {
-    display: none;
+    display: grid;
   }
 
   /* Show circular progress in center */
