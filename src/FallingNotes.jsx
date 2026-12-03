@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { generateKeyList } from './audio/generateKeyList.js'
+import HomeMenu from './HomeMenu.jsx'
 
 const STEP_PX = 48
 const MIN_BAR_PX = 8
@@ -58,6 +59,7 @@ function FallingNotes({
   onToggleSound,
   onOpenLibrary,
   onOpenSettings,
+  onHome,
 }) {
   const bars = useMemo(() => {
     const toBars = (group, index, isSkipped) =>
@@ -286,22 +288,6 @@ function FallingNotes({
               ))}
           </div>
         ) : null}
-        <button
-          className={`fall-sound-button${isSoundEnabled ? '' : ' is-muted'}`}
-          type="button"
-          aria-label={isSoundEnabled ? 'Tắt tiếng' : 'Bật tiếng'}
-          aria-pressed={!isSoundEnabled}
-          title={isSoundEnabled ? 'Tắt tiếng' : 'Bật tiếng'}
-          onClick={onToggleSound}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            {isSoundEnabled ? (
-              <path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13" />
-            ) : (
-              <path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 6m0-6-5 6" />
-            )}
-          </svg>
-        </button>
         {isOffCurrent ? (
           <button
             className="fall-return-button"
@@ -347,6 +333,8 @@ function FallingNotes({
           {toastMessage}
         </div>
       ) : null}
+
+      <HomeMenu isSoundEnabled={isSoundEnabled} onToggleSound={onToggleSound} onHome={onHome} />
     </main>
   )
 }

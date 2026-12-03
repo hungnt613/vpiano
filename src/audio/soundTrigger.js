@@ -58,7 +58,7 @@ export async function startSoundTrigger({ getSettings = () => defaultTriggerSett
   const buffer = new Float32Array(analyser.fftSize)
   const isOnset = createOnsetDetector()
   let frameId = 0
-
+  let preLevel = 0;
   const tick = (now) => {
     frameId = window.requestAnimationFrame(tick)
     analyser.getFloatTimeDomainData(buffer)
@@ -66,7 +66,7 @@ export async function startSoundTrigger({ getSettings = () => defaultTriggerSett
     for (const value of buffer) sum += value * value
     const level = Math.sqrt(sum / buffer.length);
     var v = isOnset(level, now, getSettings());
-    console.log('record',v, level, sum)
+    console.log('record',v, level.toFixed(6), sum.toFixed(6))
     if (v) onTrigger()
   }
   frameId = window.requestAnimationFrame(tick)
