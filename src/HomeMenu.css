@@ -52,11 +52,11 @@
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   background-color: rgba(0, 0, 0, 0.8);
   border-radius: 12px;
   padding: 8px;
-  min-width: 150px;
+  min-width: 180px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
   animation: slideUp 0.2s ease-out;
@@ -87,6 +87,7 @@
   font-size: 14px;
   font-weight: 500;
   transition: background-color 0.2s;
+  white-space: nowrap;
 }
 
 .home-menu-item:hover {
