@@ -5,8 +5,8 @@
 }
 
 .home-button {
-  width: 40px;
-  height: 40px;
+  width: 27px;
+  height: 27px;
   background-color: white;
   border: none;
   border-radius: 50%;
@@ -20,9 +20,9 @@
   touch-action: none;
   /* 4 hình tròn lồng nhau với nền mờ dần */
   box-shadow:
-    0 0 0 8px rgba(255, 255, 255, 0.4),
-    0 0 0 16px rgba(255, 255, 255, 0.25),
-    0 0 0 24px rgba(255, 255, 255, 0.15),
+    0 0 0 5px rgba(255, 255, 255, 0.4),
+    0 0 0 11px rgba(255, 255, 255, 0.25),
+    0 0 0 16px rgba(255, 255, 255, 0.15),
     0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
@@ -30,9 +30,9 @@
   opacity: 1;
   cursor: grab;
   box-shadow:
-    0 0 0 8px rgba(255, 255, 255, 0.5),
-    0 0 0 16px rgba(255, 255, 255, 0.35),
-    0 0 0 24px rgba(255, 255, 255, 0.2),
+    0 0 0 5px rgba(255, 255, 255, 0.5),
+    0 0 0 11px rgba(255, 255, 255, 0.35),
+    0 0 0 16px rgba(255, 255, 255, 0.2),
     0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
@@ -40,9 +40,9 @@
   opacity: 1;
   cursor: grabbing;
   box-shadow:
-    0 0 0 8px rgba(255, 255, 255, 0.3),
-    0 0 0 16px rgba(255, 255, 255, 0.2),
-    0 0 0 24px rgba(255, 255, 255, 0.1),
+    0 0 0 5px rgba(255, 255, 255, 0.3),
+    0 0 0 11px rgba(255, 255, 255, 0.2),
+    0 0 0 16px rgba(255, 255, 255, 0.1),
     0 1px 4px rgba(0, 0, 0, 0.3);
 }
 
