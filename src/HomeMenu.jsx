@@ -5,6 +5,10 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
   const [isOpen, setIsOpen] = useState(false)
   const [position, setPosition] = useState({ bottom: 125, left: 94 })
   const [isDragging, setIsDragging] = useState(false)
+  const [virtualFingerEnabled, setVirtualFingerEnabled] = useState(() => {
+    const saved = window.localStorage.getItem('vpiano-virtual-finger')
+    return saved ? JSON.parse(saved) : false
+  })
   const dragStartRef = useRef({ x: 0, y: 0, bottom: 125, left: 94 })
   const dragDistanceRef = useRef(0)
   const menuRef = useRef(null)
@@ -30,6 +34,13 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
   const handleReturnToPosition = () => {
     setIsOpen(false)
     if (onReturnToPosition) onReturnToPosition()
+  }
+
+  const handleToggleVirtualFinger = () => {
+    const newState = !virtualFingerEnabled
+    setVirtualFingerEnabled(newState)
+    window.localStorage.setItem('vpiano-virtual-finger', JSON.stringify(newState))
+    setIsOpen(false)
   }
 
   const handlePointerDown = (e) => {
@@ -126,6 +137,21 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
               <span>Về vị trí hiện tại</span>
             </button>
           )}
+          <button
+            className="home-menu-item"
+            type="button"
+            aria-label={virtualFingerEnabled ? 'Tắt ngón tay ảo' : 'Bật ngón tay ảo'}
+            onClick={handleToggleVirtualFinger}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {virtualFingerEnabled ? (
+                <path d="M5 10c0-2.2 1.3-4 3-4 .3 0 .6.1.9.2.4-1.6 1.9-2.8 3.6-2.8 2.2 0 4 1.8 4 4v6c0 1.1.9 2 2 2h1c.6 0 1-.4 1-1s-.4-1-1-1h-1v-6c0-3.3-2.7-6-6-6-1.8 0-3.5.8-4.6 2.1-.6-.3-1.3-.5-2.1-.5C4.5 3 3 4.5 3 6.3V18c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2s-.9-2-2-2H5v-6z" />
+              ) : (
+                <path d="M5 10c0-2.2 1.3-4 3-4 .3 0 .6.1.9.2.4-1.6 1.9-2.8 3.6-2.8 2.2 0 4 1.8 4 4m0 0v6c0 1.1.9 2 2 2h1c.6 0 1-.4 1-1s-.4-1-1-1h-1v-6c0-3.3-2.7-6-6-6-1.8 0-3.5.8-4.6 2.1-.6-.3-1.3-.5-2.1-.5C4.5 3 3 4.5 3 6.3V18c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2s-.9-2-2-2H5v-6" />
+              )}
+            </svg>
+            <span>{virtualFingerEnabled ? 'Tắt ngón tay ảo' : 'Bật ngón tay ảo'}</span>
+          </button>
         </div>
       )}
     </div>
