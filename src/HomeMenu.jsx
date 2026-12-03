@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './HomeMenu.css'
 
-function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
+function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
   const [isOpen, setIsOpen] = useState(false)
   const [position, setPosition] = useState({ bottom: 125, left: 94 })
   const [isDragging, setIsDragging] = useState(false)
@@ -27,9 +27,9 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
     setIsOpen(false)
   }
 
-  const handleHome = () => {
+  const handleReturnToPosition = () => {
     setIsOpen(false)
-    if (onHome) onHome()
+    if (onReturnToPosition) onReturnToPosition()
   }
 
   const handlePointerDown = (e) => {
@@ -112,17 +112,18 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
             </svg>
             <span>{isSoundEnabled ? 'Tắt tiếng' : 'Bật tiếng'}</span>
           </button>
-          {onHome && (
+          {onReturnToPosition && (
             <button
               className="home-menu-item"
               type="button"
-              aria-label="Về trang chủ"
-              onClick={handleHome}
+              aria-label="Về vị trí hiện tại"
+              onClick={handleReturnToPosition}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 13h2v8H3zM6 6h2v15H6zM9 3h2v18H9zM12 8h2v13h-2zM15 11h2v10h-2zM18 6h2v15h-2zM21 13h2v8h-2z" />
+                <circle cx="12" cy="12" r="8" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
               </svg>
-              <span>Về trang chủ</span>
+              <span>Về vị trí hiện tại</span>
             </button>
           )}
         </div>

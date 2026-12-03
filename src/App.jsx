@@ -1115,12 +1115,6 @@ function App() {
         if (isPlaying) togglePlayback()
         setIsSettingsOpen(true)
       }}
-      onHome={() => {
-        if (isPlaying) togglePlayback()
-        stopListening()
-        setSongError('')
-        setIsLibraryOpen(true)
-      }}
     />
   )
 }

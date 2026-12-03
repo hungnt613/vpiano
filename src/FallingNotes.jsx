@@ -59,7 +59,6 @@ function FallingNotes({
   onToggleSound,
   onOpenLibrary,
   onOpenSettings,
-  onHome,
 }) {
   const bars = useMemo(() => {
     const toBars = (group, index, isSkipped) =>
@@ -321,7 +320,7 @@ function FallingNotes({
         </div>
       ) : null}
 
-      <HomeMenu isSoundEnabled={isSoundEnabled} onToggleSound={onToggleSound} onHome={onHome} />
+      <HomeMenu isSoundEnabled={isSoundEnabled} onToggleSound={onToggleSound} onReturnToPosition={() => setUserOffset(0)} />
     </main>
   )
 }
