@@ -2340,6 +2340,11 @@
     transform: translate(-50%, -50%);
     width: 100px;
     height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    pointer-events: none;
   }
 
   /* Ẩn các phần tử không cần */
@@ -2348,6 +2353,10 @@
   }
 
   .fall-file-name {
+    display: none;
+  }
+
+  .fall-title-row {
     display: none;
   }
 
