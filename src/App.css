@@ -1916,7 +1916,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 0;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -1926,6 +1926,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .fall-time {
@@ -1960,18 +1964,54 @@
 }
 
 .fall-progress {
-  width: clamp(80px, 30vw, 280px);
-  height: 3px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  width: 60px;
+  height: 60px;
+  overflow: visible;
+  border-radius: 50%;
+  background: none;
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Circular progress background */
+.fall-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    #5b9dff 0deg,
+    #5b9dff calc(var(--progress, 0) * 3.6deg),
+    rgba(255, 255, 255, 0.14) calc(var(--progress, 0) * 3.6deg),
+    rgba(255, 255, 255, 0.14) 360deg
+  );
+  z-index: 0;
+}
+
+/* Inner white circle */
+.fall-progress::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #0d0d0d;
+  z-index: 1;
 }
 
 .fall-progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #5b9dff;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(232, 233, 238, 0.7);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
 }
 
 .fall-stage {
