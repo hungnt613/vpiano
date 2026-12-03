@@ -173,6 +173,7 @@ function FallingNotes({
             </button>
             <span className="fall-time">{formatTime(Math.floor(totalSeconds), 0)}</span>
           </div>
+          <span className="fall-time fall-time-mobile">{formatTime(Math.floor(elapsedSeconds), 0)}</span>
         </div>
         <div className="fall-header-actions">
         {canRecord ? (

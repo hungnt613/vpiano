@@ -1935,6 +1935,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.fall-time-mobile {
+  display: none;
+}
+
 .fall-file-name {
   flex: 1 1 0;
   min-width: 0;
@@ -2333,44 +2337,16 @@
 
 /* Mobile Portrait Layout */
 @media (max-width: 600px) and (orientation: portrait) {
-  /* Ẩn các phần tử */
-  .fall-time {
-    display: none;
-  }
-
-  .fall-file-name {
-    display: none;
-  }
-
-  .fall-progress {
-    display: none;
-  }
-
-  /* Tạo circular progress */
-  .fall-center {
-    width: 120px;
-    height: 120px;
-    gap: 0;
-  }
-
-  .fall-title-row {
-    width: 120px;
-    height: 120px;
-    gap: 0;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-@media (max-width: 600px) and (orientation: portrait) {
   .fall-header {
     height: 60px;
   }
 
+  /* Hide header progress button on mobile */
   .fall-progress {
     display: none;
   }
 
+  /* Show circular progress in center */
   .fall-center {
     position: absolute;
     top: 50%;
@@ -2382,7 +2358,7 @@
     align-items: center;
     justify-content: center;
     gap: 0;
-    pointer-events: none;
+    pointer-events: auto;
   }
 
   /* Ẩn các phần tử không cần */
@@ -2398,13 +2374,7 @@
     display: none;
   }
 
-  /* Mobile circular progress on fall-center */
-  .fall-center {
-    width: 100px;
-    height: 100px;
-    pointer-events: auto;
-  }
-
+  /* Circular progress background ring */
   .fall-center::before {
     content: '';
     position: absolute;
@@ -2417,6 +2387,7 @@
     z-index: 0;
   }
 
+  /* Circular progress inner cut-out */
   .fall-center::after {
     content: '';
     position: absolute;
@@ -2426,34 +2397,15 @@
     z-index: 1;
   }
 
-  /* Progress ring display using fall-title-row */
-  .fall-title-row {
-    display: flex;
-    position: absolute;
-    width: 100px;
-    height: 100px;
+  /* Show mobile time */
+  .fall-time-mobile {
+    position: relative;
+    z-index: 2;
+    display: flex !important;
     align-items: center;
     justify-content: center;
-  }
-
-  .fall-title-row::before {
-    content: attr(data-time);
-    position: absolute;
     color: #00a8e8;
     font-size: 16px;
     font-weight: 600;
-    z-index: 4;
-  }
-
-  .fall-time {
-    display: none;
-  }
-
-  .fall-file-name {
-    display: none;
-  }
-
-  .fall-progress {
-    display: none;
   }
 }
