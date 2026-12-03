@@ -167,13 +167,10 @@ function FallingNotes({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progressPercent)}
+            style={{ '--progress': Math.round(progressPercent) }}
+            onClick={onOpenLibrary}
           >
-            <span
-              style={{
-                width: `${progressPercent}%`,
-                transition: isPlaying ? `width ${interval}ms linear` : 'none',
-              }}
-            />
+            <span>{formatTime(Math.floor(elapsedSeconds), 0)}</span>
           </div>
         </div>
         <div className="fall-header-actions">

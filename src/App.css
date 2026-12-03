@@ -2296,3 +2296,126 @@
   stroke-linejoin: round;
   stroke-width: 1.8;
 }
+
+/* Mobile Portrait Layout */
+@media (max-width: 600px) and (orientation: portrait) {
+  /* Ẩn các phần tử */
+  .fall-time {
+    display: none;
+  }
+
+  .fall-file-name {
+    display: none;
+  }
+
+  .fall-progress {
+    display: none;
+  }
+
+  /* Tạo circular progress */
+  .fall-center {
+    width: 120px;
+    height: 120px;
+    gap: 0;
+  }
+
+  .fall-title-row {
+    width: 120px;
+    height: 120px;
+    gap: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Circular background */
+  .fall-title-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      #5b9dff 0deg,
+      #5b9dff calc(var(--progress, 0) * 1%),
+
+/* Mobile Portrait Layout */
+@media (max-width: 600px) and (orientation: portrait) {
+  .fall-header {
+    height: 60px;
+  }
+
+  .fall-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    height: 100px;
+  }
+
+  /* Ẩn các phần tử không cần */
+  .fall-time {
+    display: none;
+  }
+
+  .fall-file-name {
+    display: none;
+  }
+
+  .fall-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: none;
+    position: relative;
+    pointer-events: auto;
+  }
+
+  /* Circular progress background */
+  .fall-progress::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      #5b9dff 0deg,
+      #5b9dff calc(var(--progress, 0) * 3.6deg),
+      rgba(255, 255, 255, 0.14) calc(var(--progress, 0) * 3.6deg),
+      rgba(255, 255, 255, 0.14) 360deg
+    );
+    z-index: 0;
+  }
+
+  /* Inner white circle */
+  .fall-progress::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    background: #0d0d0d;
+    z-index: 1;
+  }
+
+  /* Progress span làm time display */
+  .fall-progress span {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(232, 233, 238, 0.7);
+    font-size: 18px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    pointer-events: auto;
+  }
+
+  /* Make progress clickable to open library */
+  .fall-progress {
+    cursor: pointer;
+  }
+}
