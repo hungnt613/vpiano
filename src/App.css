@@ -2346,7 +2346,7 @@
     display: grid;
   }
 
-  /* Show circular progress in center */
+  /* Hide center circle on mobile (progress in header instead) */
   .fall-center {
     position: absolute;
     top: 50%;
@@ -2354,7 +2354,7 @@
     transform: translate(-50%, -50%);
     width: 100px;
     height: 100px;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     gap: 0;
