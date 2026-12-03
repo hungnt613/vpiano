@@ -163,8 +163,8 @@ function FallingNotes({
           aria-label="Tiến trình phát"
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-valuenow={Math.round(progressPercent)}
-          style={{ '--progress': Math.round(progressPercent) }}
+          aria-valuenow={Math.round(displayProgressPercent)}
+          style={{ '--progress': Math.round(displayProgressPercent) }}
           onClick={onOpenLibrary}
           type="button"
         >
