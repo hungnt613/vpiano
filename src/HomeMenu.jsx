@@ -6,6 +6,7 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
   const [position, setPosition] = useState({ bottom: 20, left: 50 })
   const [isDragging, setIsDragging] = useState(false)
   const dragStartRef = useRef({ x: 0, y: 0, bottom: 20, left: 50 })
+  const dragDistanceRef = useRef(0)
   const menuRef = useRef(null)
 
   useEffect(() => {
@@ -48,6 +49,9 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
     const { x, y, bottom, left } = dragStartRef.current
     const dx = e.clientX - x
     const dy = e.clientY - y
+    const distance = Math.sqrt(dx * dx + dy * dy)
+
+    dragDistanceRef.current = distance
 
     const newBottom = bottom - dy
     const newLeft = left + (dx / window.innerWidth) * 100
@@ -60,6 +64,14 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
 
   const handlePointerUp = () => {
     setIsDragging(false)
+  }
+
+  const handleButtonClick = () => {
+    // Chỉ hiển thị menu nếu không phải drag (khoảng cách < 5px)
+    if (dragDistanceRef.current < 5) {
+      setIsOpen(!isOpen)
+    }
+    dragDistanceRef.current = 0
   }
 
   return (
@@ -76,7 +88,7 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
         type="button"
         aria-label="Mở menu"
         aria-expanded={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleButtonClick}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
