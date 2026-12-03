@@ -1964,7 +1964,56 @@
   background: rgba(232, 233, 238, 0.1);
 }
 
-.fall-progress {
+.fall-progress-circle {
+  display: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #00a8e8;
+  background: none;
+  cursor: pointer;
+  position: relative;
+  margin: 0 auto;
+  flex: 0 0 auto;
+}
+
+.fall-progress-circle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgba(255, 255, 255, 0.3) 0deg,
+    rgba(255, 255, 255, 0.3) 360deg
+  );
+  z-index: 0;
+}
+
+.fall-progress-circle::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #0d0d0d;
+  z-index: 1;
+}
+
+.fall-progress-circle span {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00a8e8;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fall-progress-bar {
   display: grid;
   width: clamp(80px, 30vw, 280px);
   height: 3px;
@@ -1982,15 +2031,15 @@
   pointer-events: auto;
 }
 
-.fall-progress::before {
+.fall-progress-bar::before {
   display: none;
 }
 
-.fall-progress::after {
+.fall-progress-bar::after {
   display: none;
 }
 
-.fall-progress span {
+.fall-progress-bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -2329,8 +2378,8 @@
     height: 60px;
   }
 
-  /* Show progress button on mobile */
-  .fall-progress {
+  /* Show progress circle on mobile */
+  .fall-progress-circle {
     display: grid;
     width: 32px;
     height: 32px;
@@ -2347,7 +2396,7 @@
     flex: 0 0 auto;
   }
 
-  .fall-progress::before {
+  .fall-progress-circle::before {
     content: '';
     display: block;
     position: absolute;
@@ -2360,7 +2409,7 @@
     z-index: 0;
   }
 
-  .fall-progress::after {
+  .fall-progress-circle::after {
     content: '';
     display: block;
     position: absolute;
@@ -2370,7 +2419,7 @@
     z-index: 1;
   }
 
-  .fall-progress span {
+  .fall-progress-circle span {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2380,6 +2429,11 @@
     font-variant-numeric: tabular-nums;
     position: relative;
     z-index: 2;
+  }
+
+  /* Hide progress bar on mobile */
+  .fall-progress-bar {
+    display: none;
   }
 
   /* Hide center circle on mobile (progress in header instead) */

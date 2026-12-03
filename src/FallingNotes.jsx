@@ -148,7 +148,7 @@ function FallingNotes({
           height="20"
         />
         <button
-          className="fall-progress"
+          className="fall-progress-circle"
           role="progressbar"
           aria-label="Tiến trình phát"
           aria-valuemin={0}
@@ -173,6 +173,19 @@ function FallingNotes({
             </button>
             <span className="fall-time">{formatTime(Math.floor(totalSeconds), 0)}</span>
           </div>
+          <button
+            className="fall-progress-bar"
+            role="progressbar"
+            aria-label="Tiến trình phát"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progressPercent)}
+            style={{ '--progress': Math.round(progressPercent) }}
+            onClick={onOpenLibrary}
+            type="button"
+          >
+            <span style={{ width: `${progressPercent}%` }} />
+          </button>
           <span className="fall-time fall-time-mobile">{formatTime(Math.floor(elapsedSeconds), 0)}</span>
         </div>
         <div className="fall-header-actions">
