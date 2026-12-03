@@ -2448,6 +2448,7 @@
 @media (max-width: 600px) {
   .library-messages {
     padding: 0 16px 4px;
+    text-align: left;
   }
 
   .library-song-list {
