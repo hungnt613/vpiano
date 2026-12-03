@@ -2443,3 +2443,18 @@
     font-weight: 600;
   }
 }
+
+/* Mobile Library Fix */
+@media (max-width: 600px) {
+  .library-messages {
+    padding: 0 16px 4px;
+  }
+
+  .library-song-list {
+    margin: 12px 0 0;
+  }
+
+  .library-content {
+    width: 100%;
+  }
+}
