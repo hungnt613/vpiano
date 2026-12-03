@@ -288,19 +288,6 @@ function FallingNotes({
               ))}
           </div>
         ) : null}
-        {isOffCurrent ? (
-          <button
-            className="fall-return-button"
-            type="button"
-            aria-label="Về vị trí hiện tại"
-            onClick={() => setUserOffset(0)}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="8" />
-              <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-            </svg>
-          </button>
-        ) : null}
       </section>
 
       <div className="fall-keyboard" role="group" aria-label="Bàn phím piano">

@@ -3,9 +3,9 @@ import './HomeMenu.css'
 
 function HomeMenu({ isSoundEnabled, onToggleSound, onHome }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [position, setPosition] = useState({ bottom: 20, left: 50 })
+  const [position, setPosition] = useState({ bottom: 90, left: 94 })
   const [isDragging, setIsDragging] = useState(false)
-  const dragStartRef = useRef({ x: 0, y: 0, bottom: 20, left: 50 })
+  const dragStartRef = useRef({ x: 0, y: 0, bottom: 90, left: 94 })
   const dragDistanceRef = useRef(0)
   const menuRef = useRef(null)
 
