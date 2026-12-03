@@ -89,6 +89,8 @@ function FallingNotes({
   const elapsedSeconds = (Math.min(Math.max(0, stepIndex), items.length) * interval) / 1000
   const totalSeconds = (items.length * interval) / 1000
   const progressPercent = items.length > 0 ? Math.min(100, (offsetPx / STEP_PX / items.length) * 100) : 0
+  // Progress based on actual scroll position (for progress bar display)
+  const displayProgressPercent = items.length > 0 ? Math.min(100, (totalOffsetPx / STEP_PX / items.length) * 100) : 0
   const visibleSteps = Math.ceil(window.innerHeight / STEP_PX) + 2
   const viewStep = Math.max(0, Math.floor(totalOffsetPx / STEP_PX) - 1)
   const visibleBars = bars.filter(
@@ -187,12 +189,12 @@ function FallingNotes({
             aria-label="Tiến trình phát"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={Math.round(progressPercent)}
-            style={{ '--progress': Math.round(progressPercent) }}
+            aria-valuenow={Math.round(displayProgressPercent)}
+            style={{ '--progress': Math.round(displayProgressPercent) }}
             onClick={onOpenLibrary}
             type="button"
           >
-            <span style={{ width: `${progressPercent}%` }} />
+            <span style={{ width: `${displayProgressPercent}%` }} />
           </button>
           <span className="fall-time fall-time-mobile">{formatTime(Math.floor(elapsedSeconds), 0)}</span>
         </div>
