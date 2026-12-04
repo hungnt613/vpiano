@@ -19,6 +19,10 @@ const LISTEN_BLINK_MS = 180
 const RESUME_TIMEOUT_MS = 150
 const DEFAULT_SONG_STORAGE_KEY = 'vpiano-default-song'
 const MIN_NOTE_STORAGE_KEY = 'vpiano-min-note-ms'
+const VF_WIDTH_STORAGE_KEY = 'vpiano-vf-width'
+const VF_OPACITY_STORAGE_KEY = 'vpiano-vf-opacity'
+const VF_COLOR_STORAGE_KEY = 'vpiano-vf-color'
+const SETTINGS_SCROLL_STORAGE_KEY = 'vpiano-settings-scroll'
 // Mọi tệp .mid đặt trong src/songs sẽ tự xuất hiện trong thư viện cùng các bài người dùng đã nhập.
 const songs = Object.entries(import.meta.glob('./songs/*.mid', { query: '?url', import: 'default', eager: true }))
   .map(([path, url]) => ({ name: path.split('/').pop(), url }))
@@ -53,6 +57,7 @@ function App() {
   const listenSettingsRef = useRef(defaultTriggerSettings)
   const blinkTimerRef = useRef(null)
   const playbackItemsRef = useRef([])
+  const settingsPageRef = useRef(null)
   const [activeMidis, setActiveMidis] = useState([])
   const [isPlaying, setIsPlaying] = useState(false)
   const [playbackInterval, setPlaybackInterval] = useState(500)
@@ -60,7 +65,19 @@ function App() {
     const saved = Number(window.localStorage.getItem(MIN_NOTE_STORAGE_KEY))
     return Number.isFinite(saved) && saved >= 0 ? saved : 0
   })
+  const [vfWidth, setVfWidth] = useState(() => {
+    const saved = Number(window.localStorage.getItem(VF_WIDTH_STORAGE_KEY))
+    return Number.isFinite(saved) && saved > 0 ? saved : 52
+  })
+  const [vfOpacity, setVfOpacity] = useState(() => {
+    const saved = Number(window.localStorage.getItem(VF_OPACITY_STORAGE_KEY))
+    return Number.isFinite(saved) && saved >= 0 && saved <= 1 ? saved : 0.16
+  })
+  const [vfColor, setVfColor] = useState(() => {
+    return window.localStorage.getItem(VF_COLOR_STORAGE_KEY) || '#ffc828'
+  })
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [activeSettingsSection, setActiveSettingsSection] = useState('audio-settings')
   const [isLibraryOpen, setIsLibraryOpen] = useState(false)
   const [songError, setSongError] = useState('')
   const [isMobileSettingsMenuOpen, setIsMobileSettingsMenuOpen] = useState(false)
@@ -673,6 +690,33 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isSettingsOpen, isMobileSettingsMenuOpen])
 
+  const updateActiveSettingsSection = (el) => {
+    const sections = el.querySelectorAll('.settings-main > section[id]')
+    if (sections.length === 0) return
+    const containerTop = el.getBoundingClientRect().top
+    let current = sections[0].id
+    sections.forEach((section) => {
+      const relativeTop = section.getBoundingClientRect().top - containerTop
+      if (relativeTop <= 90) current = section.id
+    })
+    setActiveSettingsSection(current)
+  }
+
+  useEffect(() => {
+    if (!isSettingsOpen) return
+    const el = settingsPageRef.current
+    if (!el) return
+    const saved = Number(window.localStorage.getItem(SETTINGS_SCROLL_STORAGE_KEY))
+    if (Number.isFinite(saved) && saved > 0) el.scrollTop = saved
+    updateActiveSettingsSection(el)
+  }, [isSettingsOpen])
+
+  const handleSettingsScroll = (event) => {
+    const el = event.currentTarget
+    window.localStorage.setItem(SETTINGS_SCROLL_STORAGE_KEY, String(el.scrollTop))
+    updateActiveSettingsSection(el)
+  }
+
   const toggleSound = () => {
     mutedByRecordingRef.current = false
     setSoundEnabled(!isSoundEnabled)
@@ -718,6 +762,24 @@ function App() {
     setMinNoteMs(nextValue)
   }
 
+  const handleVfWidthChange = (event) => {
+    const nextValue = Number(event.target.value)
+    setVfWidth(nextValue)
+    window.localStorage.setItem(VF_WIDTH_STORAGE_KEY, String(nextValue))
+  }
+
+  const handleVfOpacityChange = (event) => {
+    const nextValue = Number(event.target.value)
+    setVfOpacity(nextValue)
+    window.localStorage.setItem(VF_OPACITY_STORAGE_KEY, String(nextValue))
+  }
+
+  const handleVfColorChange = (event) => {
+    const nextValue = event.target.value
+    setVfColor(nextValue)
+    window.localStorage.setItem(VF_COLOR_STORAGE_KEY, nextValue)
+  }
+
   const handleVolumeChange = (event) => {
     const nextVolume = Number(event.target.value)
     volumeRef.current = nextVolume
@@ -744,7 +806,7 @@ function App() {
 
   if (isSettingsOpen) {
     return (
-      <main className="settings-page" data-theme="light">
+      <main className="settings-page" data-theme="light" ref={settingsPageRef} onScroll={handleSettingsScroll}>
         <header className="settings-header">
           <button
             className="mobile-settings-menu-toggle"
@@ -795,6 +857,7 @@ function App() {
                 </div>
                 <a
                   href="#audio-settings"
+                  className={activeSettingsSection === 'audio-settings' ? 'is-active' : undefined}
                   aria-label="Âm thanh"
                   title="Âm thanh"
                   onClick={() => setIsMobileSettingsMenuOpen(false)}
@@ -806,6 +869,7 @@ function App() {
                 </a>
                 <a
                   href="#playback-settings"
+                  className={activeSettingsSection === 'playback-settings' ? 'is-active' : undefined}
                   aria-label="Tốc độ phát"
                   title="Tốc độ phát"
                   onClick={() => setIsMobileSettingsMenuOpen(false)}
@@ -818,6 +882,7 @@ function App() {
                 {ENABLE_RECORDING ? (
                 <a
                   href="#listen-settings"
+                  className={activeSettingsSection === 'listen-settings' ? 'is-active' : undefined}
                   aria-label="Ghi âm"
                   title="Ghi âm"
                   onClick={() => setIsMobileSettingsMenuOpen(false)}
@@ -830,6 +895,7 @@ function App() {
                 ) : null}
                 <a
                   href="#keyboard-settings"
+                  className={activeSettingsSection === 'keyboard-settings' ? 'is-active' : undefined}
                   aria-label="Bàn phím"
                   title="Bàn phím"
                   onClick={() => setIsMobileSettingsMenuOpen(false)}
@@ -839,11 +905,36 @@ function App() {
                   </svg>
                   <span>Bàn phím</span>
                 </a>
+                <a
+                  href="#virtual-finger-settings"
+                  className={activeSettingsSection === 'virtual-finger-settings' ? 'is-active' : undefined}
+                  aria-label="Ngón tay ảo"
+                  title="Ngón tay ảo"
+                  onClick={() => setIsMobileSettingsMenuOpen(false)}
+                >
+                  <svg className="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 10c0-2.2 1.3-4 3-4 .3 0 .6.1.9.2.4-1.6 1.9-2.8 3.6-2.8 2.2 0 4 1.8 4 4v6c0 1.1.9 2 2 2h1c.6 0 1-.4 1-1s-.4-1-1-1h-1v-6c0-3.3-2.7-6-6-6-1.8 0-3.5.8-4.6 2.1-.6-.3-1.3-.5-2.1-.5C4.5 3 3 4.5 3 6.3V18c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2s-.9-2-2-2H5v-6z" />
+                  </svg>
+                  <span>Ngón tay ảo</span>
+                </a>
+                <a
+                  href="#about-settings"
+                  className={activeSettingsSection === 'about-settings' ? 'is-active' : undefined}
+                  aria-label="Tác giả"
+                  title="Tác giả"
+                  onClick={() => setIsMobileSettingsMenuOpen(false)}
+                >
+                  <svg className="settings-nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+                  </svg>
+                  <span>Tác giả</span>
+                </a>
               </nav>
             </aside>
             <div className="settings-main">
               <div className="settings-heading">
-                <span className="settings-eyebrow">VPiano</span>
+                <span className="settings-eyebrow">PIANO SOC</span>
                 <h1 id="settings-title">Cài đặt</h1>
                 <p>Tùy chỉnh trải nghiệm luyện đàn của bạn.</p>
               </div>
@@ -1077,6 +1168,115 @@ function App() {
               <span className="settings-value">88 phím</span>
             </div>
           </section>
+
+          <section
+            className="settings-card"
+            id="virtual-finger-settings"
+            aria-labelledby="virtual-finger-settings-title"
+          >
+            <div className="settings-card-heading">
+              <span className="settings-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M5 10c0-2.2 1.3-4 3-4 .3 0 .6.1.9.2.4-1.6 1.9-2.8 3.6-2.8 2.2 0 4 1.8 4 4v6c0 1.1.9 2 2 2h1c.6 0 1-.4 1-1s-.4-1-1-1h-1v-6c0-3.3-2.7-6-6-6-1.8 0-3.5.8-4.6 2.1-.6-.3-1.3-.5-2.1-.5C4.5 3 3 4.5 3 6.3V18c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2s-.9-2-2-2H5v-6z" />
+                </svg>
+              </span>
+              <div>
+                <h2 id="virtual-finger-settings-title">Ngón tay ảo</h2>
+                <p>Tùy chỉnh hình dáng chỉ báo ngón tay ảo trên bàn phím.</p>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label htmlFor="vf-width">Độ rộng</label>
+                <span>Độ rộng của ngón tay ảo</span>
+              </div>
+              <div className="volume-control">
+                <input
+                  id="vf-width"
+                  type="range"
+                  min="20"
+                  max="90"
+                  step="2"
+                  value={vfWidth}
+                  onChange={handleVfWidthChange}
+                  aria-valuetext={`${vfWidth}px`}
+                />
+                <output htmlFor="vf-width">{vfWidth}px</output>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label htmlFor="vf-opacity">Độ mờ</label>
+                <span>Độ trong suốt của nền ngón tay ảo</span>
+              </div>
+              <div className="volume-control">
+                <input
+                  id="vf-opacity"
+                  type="range"
+                  min="0.05"
+                  max="1"
+                  step="0.01"
+                  value={vfOpacity}
+                  onChange={handleVfOpacityChange}
+                  aria-valuetext={`${Math.round(vfOpacity * 100)}%`}
+                />
+                <output htmlFor="vf-opacity">{Math.round(vfOpacity * 100)}%</output>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label htmlFor="vf-color">Màu nền</label>
+                <span>Màu sắc của ngón tay ảo</span>
+              </div>
+              <input
+                id="vf-color"
+                className="settings-color-input"
+                type="color"
+                value={vfColor}
+                onChange={handleVfColorChange}
+                aria-label="Màu nền ngón tay ảo"
+              />
+            </div>
+          </section>
+
+          <section
+            className="settings-card"
+            id="about-settings"
+            aria-labelledby="about-settings-title"
+          >
+            <div className="settings-card-heading">
+              <span className="settings-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+                </svg>
+              </span>
+              <div>
+                <h2 id="about-settings-title">Tác giả</h2>
+                <p>Thông tin về người phát triển PIANO SOC.</p>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label>Tên</label>
+                <span>Nguyễn Tiến Hùng</span>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label>Email</label>
+                <span>
+                  <a href="mailto:hungnt613@gmail.com">hungnt613@gmail.com</a>
+                </span>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label>Đôi lời</label>
+                <span>Chia sẻ đam mê, cùng vui cuộc sống. Mỗi ngày là một món quà.</span>
+              </div>
+            </div>
+          </section>
             </div>
           </div>
         </section>
@@ -1105,6 +1305,9 @@ function App() {
       onTogglePlay={togglePlayback}
       isSoundEnabled={isSoundEnabled}
       onToggleSound={toggleSound}
+      virtualFingerWidth={vfWidth}
+      virtualFingerOpacity={vfOpacity}
+      virtualFingerColor={vfColor}
       onOpenLibrary={() => {
         if (isPlaying) togglePlayback()
         stopListening()

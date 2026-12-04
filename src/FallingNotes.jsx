@@ -37,6 +37,16 @@ function formatTime(seconds, decimals) {
   return `${minutes}:${rest}`
 }
 
+function hexToRgba(hex, alpha) {
+  const normalized = hex.replace('#', '')
+  const full = normalized.length === 3 ? normalized.split('').map((c) => c + c).join('') : normalized
+  const value = parseInt(full, 16)
+  const r = (value >> 16) & 255
+  const g = (value >> 8) & 255
+  const b = value & 255
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
 function FallingNotes({
   items,
   skippedByStep = noSkippedSteps,
@@ -59,7 +69,32 @@ function FallingNotes({
   onToggleSound,
   onOpenLibrary,
   onOpenSettings,
+  virtualFingerWidth = 52,
+  virtualFingerOpacity = 0.16,
+  virtualFingerColor = '#ffc828',
 }) {
+  const [virtualFingerEnabled, setVirtualFingerEnabled] = useState(() => {
+    const saved = window.localStorage.getItem('vpiano-virtual-finger')
+    return saved ? JSON.parse(saved) : false
+  })
+
+  const handleToggleVirtualFinger = () => {
+    setVirtualFingerEnabled((prev) => {
+      const next = !prev
+      window.localStorage.setItem('vpiano-virtual-finger', JSON.stringify(next))
+      if (next && isPlaying) onTogglePlay()
+      return next
+    })
+  }
+
+  const handleTogglePlay = () => {
+    if (!isPlaying && virtualFingerEnabled) {
+      setVirtualFingerEnabled(false)
+      window.localStorage.setItem('vpiano-virtual-finger', JSON.stringify(false))
+    }
+    onTogglePlay()
+  }
+
   const bars = useMemo(() => {
     const toBars = (group, index, isSkipped) =>
       group.map(([key, duration], noteIndex) => ({
@@ -120,12 +155,22 @@ function FallingNotes({
   })
 
   useEffect(() => () => clearTimeout(scrollTimer.current), [])
+  useEffect(() => () => clearTimeout(smoothScrollTimer.current), [])
 
   // Kéo/cuộn xuống (dy > 0) đưa các nốt phía trên (tương lai) rơi xuống; dy < 0 xem lại các nốt đã qua.
   const scrollBy = (dy) => {
     setIsScrolling(true)
     clearTimeout(scrollTimer.current)
     scrollTimer.current = setTimeout(() => setIsScrolling(false), 150)
+    setUserOffset((prev) => Math.min(bounds.current.max, Math.max(bounds.current.min, prev + dy)))
+  }
+
+  const [isSmoothScrolling, setIsSmoothScrolling] = useState(false)
+  const smoothScrollTimer = useRef(null)
+  const scrollBySmooth = (dy) => {
+    setIsSmoothScrolling(true)
+    clearTimeout(smoothScrollTimer.current)
+    smoothScrollTimer.current = setTimeout(() => setIsSmoothScrolling(false), 220)
     setUserOffset((prev) => Math.min(bounds.current.max, Math.max(bounds.current.min, prev + dy)))
   }
 
@@ -220,7 +265,7 @@ function FallingNotes({
           type="button"
           aria-label={isPlaying ? 'Tạm dừng' : 'Phát'}
           aria-pressed={isPlaying}
-          onClick={onTogglePlay}
+          onClick={handleTogglePlay}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             {isPlaying ? (
@@ -267,6 +312,7 @@ function FallingNotes({
             transform: `translateY(${totalOffsetPx}px)`,
             transition:
               isScrolling ? 'none'
+              : isSmoothScrolling ? 'transform 220ms ease-out'
               : isPlaying ? `transform ${interval}ms linear`
               : isRecording ? 'transform 150ms ease-out'
               : 'none',
@@ -334,6 +380,39 @@ function FallingNotes({
             onPointerLeave={() => onRelease(key.midi)}
           />
         ))}
+
+        {virtualFingerEnabled && (
+          <div
+            className="fall-virtual-fingers"
+            style={{
+              '--vf-width': `${virtualFingerWidth}px`,
+              '--vf-bg': hexToRgba(virtualFingerColor, virtualFingerOpacity),
+            }}
+          >
+            {allKeys
+              .filter((key) => activeMidis.includes(key.midi) || scrollPositionMidis.includes(key.midi))
+              .map((key) => {
+                const geometry = keyGeometry.get(key.midi)
+                const centerPercent = geometry.left + geometry.width / 2
+                const isAtScrollPosition = scrollPositionMidis.includes(key.midi)
+                return (
+                  <div
+                    key={`vfinger-${key.midi}`}
+                    className="fall-virtual-finger"
+                    style={{
+                      left: `${centerPercent}%`,
+                    }}
+                    onPointerDown={() => {
+                      onPress(key.midi)
+                      if (isAtScrollPosition && !isPlaying) scrollBySmooth(STEP_PX)
+                    }}
+                    onPointerUp={() => onRelease(key.midi)}
+                    onPointerLeave={() => onRelease(key.midi)}
+                  />
+                )
+              })}
+          </div>
+        )}
       </div>
 
       {toastMessage ? (
@@ -342,7 +421,13 @@ function FallingNotes({
         </div>
       ) : null}
 
-      <HomeMenu isSoundEnabled={isSoundEnabled} onToggleSound={onToggleSound} onReturnToPosition={() => setUserOffset(0)} />
+      <HomeMenu
+        isSoundEnabled={isSoundEnabled}
+        onToggleSound={onToggleSound}
+        onReturnToPosition={() => setUserOffset(0)}
+        virtualFingerEnabled={virtualFingerEnabled}
+        onToggleVirtualFinger={handleToggleVirtualFinger}
+      />
     </main>
   )
 }

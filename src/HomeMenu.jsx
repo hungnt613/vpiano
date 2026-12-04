@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import './HomeMenu.css'
 
-function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
+function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition, virtualFingerEnabled, onToggleVirtualFinger }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [position, setPosition] = useState({ bottom: 125, left: 94 })
+  const [position, setPosition] = useState({ bottom: 180, left: 94 })
   const [isDragging, setIsDragging] = useState(false)
-  const [virtualFingerEnabled, setVirtualFingerEnabled] = useState(() => {
-    const saved = window.localStorage.getItem('vpiano-virtual-finger')
-    return saved ? JSON.parse(saved) : false
-  })
-  const dragStartRef = useRef({ x: 0, y: 0, bottom: 125, left: 94 })
+  const dragStartRef = useRef({ x: 0, y: 0, bottom: 180, left: 94 })
   const dragDistanceRef = useRef(0)
   const menuRef = useRef(null)
+  const [vfPulse, setVfPulse] = useState(0)
+  const prevVirtualFingerRef = useRef(virtualFingerEnabled)
 
   useEffect(() => {
     if (!isOpen) return
@@ -26,6 +24,13 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
     return () => window.removeEventListener('click', handleClickOutside)
   }, [isOpen])
 
+  useEffect(() => {
+    if (prevVirtualFingerRef.current !== virtualFingerEnabled) {
+      prevVirtualFingerRef.current = virtualFingerEnabled
+      setVfPulse((p) => p + 1)
+    }
+  }, [virtualFingerEnabled])
+
   const handleToggleSound = () => {
     onToggleSound()
     setIsOpen(false)
@@ -37,9 +42,7 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
   }
 
   const handleToggleVirtualFinger = () => {
-    const newState = !virtualFingerEnabled
-    setVirtualFingerEnabled(newState)
-    window.localStorage.setItem('vpiano-virtual-finger', JSON.stringify(newState))
+    onToggleVirtualFinger()
     setIsOpen(false)
   }
 
@@ -85,6 +88,10 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
     dragDistanceRef.current = 0
   }
 
+  // Mặc định: âm thanh bật, ngón tay ảo tắt
+  const nonDefaultCount =
+    (isSoundEnabled ? 0 : 1) + (virtualFingerEnabled ? 1 : 0)
+
   return (
     <div
       className="home-menu"
@@ -95,6 +102,7 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
       }}
     >
       <button
+        key={vfPulse}
         className="home-button"
         type="button"
         aria-label="Mở menu"
@@ -104,7 +112,11 @@ function HomeMenu({ isSoundEnabled, onToggleSound, onReturnToPosition }) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-      />
+      >
+        {nonDefaultCount > 0 && (
+          <span className="home-button-badge">{nonDefaultCount}</span>
+        )}
+      </button>
 
       {isOpen && (
         <div className="home-menu-popup">
