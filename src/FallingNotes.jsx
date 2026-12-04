@@ -59,9 +59,13 @@ function FallingNotes({
   canRecord,
   isRecording,
   isTriggered,
+  recorderZoom = false,
+  recorderBadge = 0,
   isBusy,
   toastMessage,
   onToggleRecord,
+  onScrollStateChange,
+  onSetScrollBySmooth,
   onPress,
   onRelease,
   onTogglePlay,
@@ -115,6 +119,10 @@ function FallingNotes({
   const scrollTimer = useRef(null)
   const dragY = useRef(null)
   const bounds = useRef({ min: 0, max: 0 })
+
+  useEffect(() => {
+    if (onScrollStateChange) onScrollStateChange(isScrolling)
+  }, [isScrolling, onScrollStateChange])
 
   const currentStep = Math.max(0, stepIndex)
   const isInRange = stepIndex >= 0 && stepIndex < items.length
@@ -173,6 +181,10 @@ function FallingNotes({
     smoothScrollTimer.current = setTimeout(() => setIsSmoothScrolling(false), 220)
     setUserOffset((prev) => Math.min(bounds.current.max, Math.max(bounds.current.min, prev + dy)))
   }
+
+  useEffect(() => {
+    if (onSetScrollBySmooth) onSetScrollBySmooth(() => scrollBySmooth(STEP_PX))
+  }, [onSetScrollBySmooth])
 
   const handleWheel = (event) => scrollBy(-event.deltaY)
 
@@ -254,10 +266,13 @@ function FallingNotes({
           disabled={isBusy}
           onClick={onToggleRecord}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <svg className={recorderZoom ? 'is-zooming' : ''} viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r={isRecording ? 2 : 3.5} />
             {isRecording ? <circle className="fall-record-ring" cx="12" cy="12" r="11" /> : null}
           </svg>
+          {recorderBadge > 0 && (
+            <span className="fall-record-badge">{recorderBadge}</span>
+          )}
         </button>
         ) : null}
         <button

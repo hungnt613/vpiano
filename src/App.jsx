@@ -10,6 +10,7 @@ import { loadPianoSamples, pickPianoSample } from './audio/pianoSamples.js'
 import FallingNotes from './FallingNotes.jsx'
 import Library from './Library.jsx'
 import sampleMidiJson from '../sample.json'
+import songs from './songs/Song.js'
 import './App.css'
 
 const MAX_GAIN = 0.5
@@ -23,14 +24,16 @@ const VF_WIDTH_STORAGE_KEY = 'vpiano-vf-width'
 const VF_OPACITY_STORAGE_KEY = 'vpiano-vf-opacity'
 const VF_COLOR_STORAGE_KEY = 'vpiano-vf-color'
 const SETTINGS_SCROLL_STORAGE_KEY = 'vpiano-settings-scroll'
-// Mọi tệp .mid đặt trong src/songs sẽ tự xuất hiện trong thư viện cùng các bài người dùng đã nhập.
-const songs = Object.entries(import.meta.glob('./songs/*.mid', { query: '?url', import: 'default', eager: true }))
-  .map(([path, url]) => ({ name: path.split('/').pop(), url }))
-  .sort((left, right) => left.name.localeCompare(right.name))
+// Mọi bài hát được lấy từ file Song.js với base64 encode
 const builtinEntries = songs.map((song) => ({ id: `builtin:${song.name}`, name: song.name, isSaved: false, song }))
 const savedEntry = (record) => ({ id: `saved:${record.id}`, name: record.name, isSaved: true, record })
 const loadEntryKeyList = async (entry) => {
-  if (!entry.isSaved) return parseMidiFile(await (await fetch(entry.song.url)).arrayBuffer())
+  if (!entry.isSaved) {
+    const binary = atob(entry.song.base64)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+    return parseMidiFile(bytes.buffer)
+  }
   return entry.record.kind === 'midi' ? parseMidiFile(entry.record.data) : parseSampleMidiJson(entry.record.data)
 }
 const noteNames =['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
@@ -95,11 +98,15 @@ function App() {
   const [toastMessage, setToastMessage] = useState('')
   const [isRecording, setIsRecording] = useState(false)
   const [isTriggered, setIsTriggered] = useState(false)
+  const [recorderZoom, setRecorderZoom] = useState(false)
+  const [recorderBadge, setRecorderBadge] = useState(0)
   const [listenSettings, setListenSettings] = useState(defaultTriggerSettings)
   const [isListenSoundEnabled, setIsListenSoundEnabled] = useState(true)
   const listenSoundEnabledRef = useRef(true)
   const listenNotesRef = useRef([])
   const stopKeepAliveRef = useRef(null)
+  const isScrollingRef = useRef(false)
+  const scrollBySmoothRef = useRef(null)
   const currentFileName = defaultFileName
   const sourceItems = sampleKeyList.length ? sampleKeyList : defaultPlaybackItems
   const hasTimedPlayback = sampleKeyList.length > 0
@@ -393,6 +400,10 @@ function App() {
       listener = await startSoundTrigger({
         getSettings: () => listenSettingsRef.current,
         onTrigger: advanceListening,
+        onZoom: (shouldZoom) => setRecorderZoom(shouldZoom),
+        onBadge: (count) => setRecorderBadge(count),
+        onReady: () => !isScrollingRef.current,
+        onNext: () => { if (scrollBySmoothRef.current) scrollBySmoothRef.current() },
       })
     } catch (error) {
       showToast(
@@ -1088,25 +1099,6 @@ function App() {
             </div>
             <div className="settings-row">
               <div className="settings-row-copy">
-                <label htmlFor="listen-onset-ratio">Độ nhạy tăng vọt</label>
-                <span>Âm phải lớn gấp bao nhiêu lần so với khoảnh khắc yên hơn ngay trước đó. Giảm nếu bỏ sót nốt.</span>
-              </div>
-              <div className="volume-control">
-                <input
-                  id="listen-onset-ratio"
-                  type="range"
-                  min="1.2"
-                  max="4"
-                  step="0.1"
-                  value={listenSettings.onsetRatio}
-                  onChange={handleListenSettingChange('onsetRatio')}
-                  aria-valuetext={`gấp ${listenSettings.onsetRatio.toFixed(1)} lần`}
-                />
-                <output htmlFor="listen-onset-ratio">×{listenSettings.onsetRatio.toFixed(1)}</output>
-              </div>
-            </div>
-            <div className="settings-row">
-              <div className="settings-row-copy">
                 <label htmlFor="listen-cooldown">Thời gian chờ</label>
                 <span>Khoảng nghỉ tối thiểu giữa hai lần chuyển nốt</span>
               </div>
@@ -1297,6 +1289,9 @@ function App() {
       canRecord={ENABLE_RECORDING}
       isRecording={isRecording}
       isTriggered={isTriggered}
+      recorderZoom={recorderZoom}
+      recorderBadge={recorderBadge}
+      onScrollStateChange={(isScrolling) => { isScrollingRef.current = isScrolling }}
       isBusy={importingKind !== ''}
       toastMessage={toastMessage}
       onToggleRecord={toggleRecording}
@@ -1318,6 +1313,7 @@ function App() {
         if (isPlaying) togglePlayback()
         setIsSettingsOpen(true)
       }}
+      onSetScrollBySmooth={(scrollFunc) => { scrollBySmoothRef.current = scrollFunc }}
     />
   )
 }
